@@ -34,22 +34,21 @@ Basic Email etiquette is appreciated.
 Building
 ========
 
-Backgrid.js uses [Grunt](http://gruntjs.com/) and
-[JSDuck <= 4.10.4](https://github.com/senchalabs/jsduck) to generate its
-documentation.
-
-### Note:
-
-You need to install [node.js and npm](http://nodejs.org) first before you can
-install Grunt.
-
-Once you have everything installed, you can do this to trigger a distribution
-build:
+The build uses plain npm scripts: [Terser](https://terser.org) minifies the
+JavaScript and [clean-css](https://github.com/clean-css/clean-css) minifies the
+CSS. You need [Node.js](https://nodejs.org) 22 or newer and a local install of
+Google Chrome (used for the headless test run).
 
 ```shell
 $ npm install
-# Builds everything, including the docs and runs the tests
-$ grunt
+# Build backgrid-paginator.min.js and backgrid-paginator.min.css, then run the
+# tests against both the source and the minified build
+$ npm run dist
+
+# Or individually
+$ npm run build
+$ npm test         # specs against backgrid-paginator.js
+$ npm run test:min # specs against backgrid-paginator.min.js
 ```
 
 Branching
@@ -81,12 +80,18 @@ code follows this coding style extremely closely, with 2 exceptions:
 Testing
 =======
 
-Backbone.js uses [jasmine](http://pivotal.github.com/jasmine/) for testing. You
-can invoke the following Grunt task to run the tests inside a terminal:
+Backgrid.js uses [Jasmine](https://jasmine.github.io) for testing, run in
+headless Chrome by
+[jasmine-browser-runner](https://jasmine.github.io/setup/browser.html):
 
 ```shell
-$ grunt jasmine
+$ npm test
+# Or serve the specs at http://localhost:8888 to debug them in a browser
+$ npm run test:serve
 ```
+
+Set `JASMINE_BROWSER=firefox` (or `safari`, `MicrosoftEdge`) to use another
+browser.
 
 Commit Messages
 ===============
@@ -111,11 +116,14 @@ If you make any changes to the documentation, since Backgrid.js uses
 and submit a pull request from that branch.
 
 If you change any Javascript comment documentation, you should rebuild the API
-document. There is also a Grunt task for this purpose, but make sure you have
-installed [JSDuck](https://github.com/senchalabs/jsduck) first.
+document in `api/`. The API docs were generated with
+[JSDuck <= 4.10.4](https://github.com/senchalabs/jsduck), a Ruby tool that is no
+longer maintained and is not part of the npm build. Run it by hand if you have it:
 
 ```shell
-$ grunt doc
+$ jsduck backgrid-paginator.js --output api --title backgrid-paginator \
+    --external "Backbone.Model,Backbone.Collection,Backbone.View,Backgrid.Grid,Backgrid.Column" \
+    --no-source --categories categories.json --warnings=-no_doc --pretty-json
 ```
 
 Changes that come with tests are more equal than others.
